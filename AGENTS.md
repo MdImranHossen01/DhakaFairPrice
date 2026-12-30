@@ -30,6 +30,16 @@ This project is a multi-version and multi tenant e-commerce platform. It is desi
 - **Auto Super Admin Rule:** The email address `imranshuvo101@gmail.com` must be automatically registered/configured as `super_admin` in the system, and this rule/configuration must never be modified or removed.
 - **Admin Assignment Workflow:** Both `admin` and `super_admin` are permitted to assign the `admin` role to users using only their email address from the user management page.
 - **Project Expiration Setting:** The `super_admin` must be able to set the project's expiration date from the System Design page (`/admin/system-design`), and this functionality must remain fully functional.
+
+## 5. Automated Vercel + Cloudflare Domain & Subdomain Setup Rule
+Whenever adding a custom domain or subdomain to a Vercel project and configuring its DNS on Cloudflare (using the connected Vercel MCP and Cloudflare MCP):
+1. **Add Domain/Subdomain to Vercel:** Call `add_project_domain` on the target Vercel project and inspect the returned DNS requirements (`A` / `CNAME`) and any `verification` records (such as `TXT` `_vercel` / `vc-domain-verify=...`).
+2. **Add Cloudflare DNS Records (`Proxied: OFF` Initially):**
+   - If Vercel requires a `TXT` ownership verification record, add that `TXT` record in Cloudflare DNS.
+   - Add the required `A` / `CNAME` record in Cloudflare DNS with **`proxied: false` (Grey Cloud / DNS Only)** so Vercel can verify DNS and issue the SSL certificate cleanly.
+3. **Verify Domain & SSL Propagation on Vercel:** Call `verify_project_domain` and `get_domain_config` until `verified: true`, `misconfigured: false`, and SSL is active/propagated.
+4. **Enable Cloudflare Proxy (`Proxied: ON`):** Once Vercel verification and SSL propagation succeed, update the `A` / `CNAME` record in Cloudflare DNS to **`proxied: true` (Orange Cloud)**.
+5. **Purge Cloudflare Cache & Confirm Live:** Run Cloudflare cache purge (`purge_everything: true`) on the zone and verify the domain/subdomain responds successfully over `HTTPS`.
 <!-- END:nextjs-agent-rules -->
 
 ---
